@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Qarta · Рисунок внутри QR</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f6f6ef;color:#172f27;font:16px/1.5 system-ui,sans-serif}
+header,main,footer{width:min(1080px,92%);margin:auto}header,footer,.line{display:flex;align-items:center;justify-content:space-between;gap:12px}
+header{padding:22px 0;border-bottom:1px solid #d4dbd1}strong{font-size:26px;letter-spacing:-1px}a{color:inherit}header a,footer,small,p{font-size:14px;color:#516559}
+main{display:grid;grid-template-columns:1fr 1.15fr;gap:6%;padding:38px 0}
+h1{font-size:clamp(32px,4vw,50px);letter-spacing:-.05em;line-height:1.07;margin:0 0 15px}
+label,.label{display:block;font-weight:600;font-size:14px;margin:18px 0 6px}
+input,select,button,.upload{font:inherit;accent-color:#23634b;max-width:100%}
+input[type=url],select,button,.upload{border:1px solid #cbd4ca;background:white;border-radius:10px;padding:11px 14px;width:100%;color:inherit}
+button,.upload{cursor:pointer;font-weight:600;text-align:center}button:hover,.upload:hover{border-color:#23634b}
+.upload{display:block;border:1px dashed #749581;overflow-wrap:anywhere}
+.upload:focus-within{outline:2px solid green}.upload input{position:absolute;width:1px;height:1px;opacity:0}
+input[type=range]{width:100%;margin:0}input[type=color]{width:45px;height:32px;border:none;background:transparent}
+.line>*{min-width:0}.pair>*{flex:1}.pair select{margin-top:6px}
+aside{align-self:start;background:#e5ebe1;border-radius:22px;padding:clamp(16px,3vw,32px);text-align:center;position:sticky;top:15px}
+canvas{width:100%;height:auto;display:block;image-rendering:pixelated}
+#sheet{background:white;border-radius:12px;overflow:hidden;margin:18px 0}
+#png{background:#19543e;color:white;border-color:#19543e}button:disabled{opacity:.45;cursor:default}
+#status{min-height:22px}output{font-weight:400;font-variant-numeric:tabular-nums}
+footer{border-top:1px solid #d4dbd1;padding:20px 0;flex-wrap:wrap}
+#reset{width:auto;padding:3px 0;background:none;border:none;text-decoration:underline;font-size:13px}
+@media(max-width:740px){main{grid-template-columns:1fr;gap:24px;padding:24px 0}aside{position:static}}
+</style></head><body>
+<header><strong>▦ qarta.</strong><a href="logo.html">Логотип в центре ↗</a></header>
+<main><section><h1>Рисунок из модулей QR</h1>
+<p>Вставьте ссылку и загрузите фото или иллюстрацию. Лучше всего видны крупные силуэты и контрастные детали.</p>
+<label for="url">Ссылка</label><input type="url" id="url" value="https://example.com" placeholder="https://example.com">
+<label class="upload"><input id="file" type="file" accept="image/png,image/jpeg,image/webp,image/gif"><span id="filename">↑ Загрузить картинку</span></label>
+<div class="line"><small id="source">Пример с горным пейзажем</small><button id="reset">Вернуть пример</button></div>
+<div class="line pair"><label>Размер сетки<select id="size"><option value="10">57 × 57</option><option value="15">77 × 77</option><option value="20" selected>97 × 97</option></select></label>
+<label>Коррекция ошибок<select id="level"><option value="0">L · больше рисунка</option><option value="1">M · средняя</option><option value="2">Q · высокая</option><option value="3">H · максимальная</option></select></label></div>
+<label class="line" for="zoom">Масштаб <output id="z"></output></label><input type="range" id="zoom" min="30" max="250" value="100">
+<label class="line" for="contrast">Контраст <output id="c"></output></label><input type="range" id="contrast" min="0" max="300" value="125">
+<label class="line" for="light">Яркость <output id="l"></output></label><input type="range" id="light" min="-100" max="100" value="0">
+<div class="line"><label><input id="invert" type="checkbox"> Негатив</label><label class="line">Цвет QR <input type="color" id="ink" value="#123d31"></label></div>
+</section><aside><div class="line"><b>Предпросмотр</b><small id="grid"></small></div>
+<div id="sheet"><canvas id="qr" aria-label="QR-код с рисунком"></canvas></div>
+<div class="line pair"><button id="png" disabled>Скачать PNG</button><button id="svg" disabled>Скачать SVG</button></div>
+<p id="status" role="status"></p><small>Перед печатью проверьте код камерой телефона.</small></aside></main>
+<footer><span>Изображение обрабатывается в браузере</span><a href="https://research.swtch.com/qart">Как устроен QArt ↗</a></footer>
+<script src="qart.js"></script><script src="editor.js"></script></body></html>
