@@ -23,22 +23,105 @@ canvas{width:100%;height:auto;display:block;image-rendering:pixelated}
 footer{border-top:1px solid #d4dbd1;padding:20px 0;flex-wrap:wrap}
 #reset{width:auto;padding:3px 0;background:none;border:none;text-decoration:underline;font-size:13px}
 @media(max-width:740px){main{grid-template-columns:1fr;gap:24px;padding:24px 0}aside{position:static}}
+[hidden]{display:none!important}
+nav{display:flex;gap:6px;margin-bottom:24px}
+nav button{font-size:14px;padding:10px 6px}
+nav [aria-pressed=true]{background:#19543e;color:white}
+#stage{position:relative;width:fit-content;max-width:100%;margin:auto;touch-action:none;cursor:crosshair;user-select:none}
+#photo{display:block;width:auto;height:auto;max-width:100%;max-height:60vh;pointer-events:none}
+#box{position:absolute;cursor:move;outline:2px solid #16ac84;box-shadow:0 0 0 3px white;touch-action:none}
+#grip{position:absolute;right:0;bottom:0;transform:translate(35%,35%);width:22px;height:22px;background:#19543e;border:2px solid white;border-radius:6px;color:white;cursor:nwse-resize;line-height:18px}
+#sheet:has(#stage:not([hidden])){padding:14px;background:#ced9ce}
+#empty{padding:36px 16px}
+#placement{padding:12px 16px;background:#e5ebe1;border-radius:12px;margin:16px 0}
+#placement label{margin-top:8px}
+#original{margin:0 0 12px}
+#source{overflow-wrap:anywhere}
+@media(max-width:740px){body.embedded main{display:flex;flex-direction:column}body.embedded aside{width:100%;order:-1;position:static}body.embedded nav{margin-bottom:12px}body.embedded main{padding-top:12px}#photo{max-height:40vh}}
+#scan{margin:14px 0;padding:12px 15px;border-radius:10px;background:#fff;text-align:left;font-size:14px;overflow-wrap:anywhere}
+#scan[data-state=ok]{background:#d0f1db;color:#11482a}
+#scan[data-state=warn]{background:#fff1cc;color:#694100}
+#scan[data-state=fail]{background:#ffe1da;color:#83271b}
+#scanTitle{display:block}
+#framePanel{margin:18px 0;padding:16px;border:1px solid #cad6cb;border-radius:14px;background:#fff}
+#framePanel label{margin-top:12px}
+#framePanel small{display:block;margin-top:9px}
+#frameReset{width:auto;padding:5px 10px;font-size:13px}
+#stage.clean #box{outline:none;box-shadow:none}
+#stage.clean #grip{display:none}
+#scanDetail{display:block;margin-top:3px;color:inherit;white-space:pre-line}
 </style></head><body>
 <header><strong>▦ qarta.</strong><a href="logo.html">Логотип в центре ↗</a></header>
-<main><section><h1>Рисунок из модулей QR</h1>
-<p>Вставьте ссылку и загрузите фото или иллюстрацию. Лучше всего видны крупные силуэты и контрастные детали.</p>
+<div style="width:min(1080px,92%);margin:22px auto -18px"><nav aria-label="Режим редактора"><button id="single" aria-pressed="true">Отдельный QR</button><button id="embed" aria-pressed="false">QR внутри картинки</button></nav></div>
+<main><section><h1 id="heading">Рисунок из модулей QR</h1>
+<p id="intro">Вставьте ссылку и загрузите фото или иллюстрацию. Лучше всего видны крупные силуэты и контрастные детали.</p>
 <label for="url">Ссылка</label><input type="url" id="url" value="https://example.com" placeholder="https://example.com">
 <label class="upload"><input id="file" type="file" accept="image/png,image/jpeg,image/webp,image/gif"><span id="filename">↑ Загрузить картинку</span></label>
 <div class="line"><small id="source">Пример с горным пейзажем</small><button id="reset">Вернуть пример</button></div>
 <div class="line pair"><label>Размер сетки<select id="size"><option value="10">57 × 57</option><option value="15">77 × 77</option><option value="20" selected>97 × 97</option></select></label>
 <label>Коррекция ошибок<select id="level"><option value="0">L · больше рисунка</option><option value="1">M · средняя</option><option value="2">Q · высокая</option><option value="3">H · максимальная</option></select></label></div>
-<label class="line" for="zoom">Масштаб <output id="z"></output></label><input type="range" id="zoom" min="30" max="250" value="100">
+<label for="method">Преобразование в пиксели</label>
+<select id="method">
+<option value="random">Случайный растр · зерно</option>
+<option value="threshold">Порог · чёткий силуэт</option>
+<option value="bayer">Байер 4 × 4 · узор</option>
+<option value="floyd">Флойд — Стейнберг · полутона</option>
+<option value="atkinson">Аткинсон · контрастные детали</option>
+</select>
+<div id="cutControls" hidden><label class="line" for="cut">Порог <output id="cutValue"></output></label>
+<input type="range" id="cut" min="1" max="99" value="50"></div>
+<section id="framePanel" hidden aria-label="Редактор рамки">
+<div class="line"><b>Рамка QR</b><button id="frameReset">Сбросить</button></div>
+<label for="frameStyle">Оформление</label>
+<select id="frameStyle">
+<option value="plain">Однотонное поле</option>
+<option value="solid">Сплошной контур</option>
+<option value="double">Двойной контур</option>
+<option value="dashed">Пунктир</option>
+<option value="corners">Уголки</option>
+<option value="none">Без рамки</option>
+</select>
+<div id="frameOptions">
+<label class="line" for="padding">Ширина поля <output id="paddingVal"></output></label>
+<input id="padding" type="range" min="1" max="14" value="4">
+<div class="line"><label class="line">Цвет поля <input id="paperColor" type="color" value="#ffffff"></label>
+<label class="line" id="strokeLabel">Контур <input id="strokeColor" type="color" value="#123d31"></label></div>
+<label class="line" for="opacity">Непрозрачность поля <output id="opacityVal"></output></label>
+<input id="opacity" type="range" min="0" max="100" value="100">
+<div id="strokeOptions">
+<label class="line" for="thickness">Толщина контура <output id="thicknessVal"></output></label>
+<input id="thickness" type="range" min="5" max="90" value="25">
+</div>
+<label class="line" for="radius">Скругление углов <output id="radiusVal"></output></label>
+<input id="radius" type="range" min="0" max="100" value="0">
+</div>
+<small id="frameHint"></small>
+</section>
+<div id="zoomRow"><label class="line" for="zoom">Масштаб <output id="z"></output></label><input type="range" id="zoom" min="30" max="250" value="100"></div>
 <label class="line" for="contrast">Контраст <output id="c"></output></label><input type="range" id="contrast" min="0" max="300" value="125">
 <label class="line" for="light">Яркость <output id="l"></output></label><input type="range" id="light" min="-100" max="100" value="0">
 <div class="line"><label><input id="invert" type="checkbox"> Негатив</label><label class="line">Цвет QR <input type="color" id="ink" value="#123d31"></label></div>
+<label><input type="checkbox" id="twoTone"> Отдельный цвет рисунка</label>
+<div id="artControls" hidden>
+<label class="line">Цвет рисунка <input type="color" id="accent" value="#ae284e"></label>
+<label for="region">Какие модули окрашивать</label>
+<select id="region"><option value="alpha">На непрозрачной части картинки</option><option value="dark">Только на тёмных участках рисунка</option></select>
+<small id="colorHint"></small>
+</div>
 </section><aside><div class="line"><b>Предпросмотр</b><small id="grid"></small></div>
-<div id="sheet"><canvas id="qr" aria-label="QR-код с рисунком"></canvas></div>
+<div id="sheet"><div id="standalone"><canvas id="qr" aria-label="QR-код с рисунком"></canvas></div>
+<div id="empty" hidden>Загрузите картинку, чтобы выбрать область для QR.</div>
+<div id="stage" hidden><img id="photo" alt="Исходная картинка" draggable="false"><div id="box"><span id="grip" aria-hidden="true">↘</span></div></div></div>
+<div id="placement" hidden>
+<small>Перетащите квадрат или нажмите на картинку. Потяните за угол, чтобы изменить размер.</small>
+<label class="line" for="span">Сторона <output id="spanVal"></output></label><input id="span" type="range" min="1">
+<label class="line" for="left">По горизонтали <output id="leftVal"></output></label><input id="left" type="range" min="0">
+<label class="line" for="top">По вертикали <output id="topVal"></output></label><input id="top" type="range" min="0">
+<label><input id="original" type="checkbox"> Показать исходный фрагмент</label>
+<label><input id="clean" type="checkbox"> Скрыть границы выделения</label>
+</div>
 <div class="line pair"><button id="png" disabled>Скачать PNG</button><button id="svg" disabled>Скачать SVG</button></div>
-<p id="status" role="status"></p><small>Перед печатью проверьте код камерой телефона.</small></aside></main>
+<div id="scan" role="status" aria-live="polite" aria-atomic="true" hidden><b id="scanTitle"></b><small id="scanDetail"></small></div>
+<p id="status" role="status"></p><small>Проверка выполняется в браузере. Перед печатью попробуйте также камеру телефона.</small></aside></main>
 <footer><span>Изображение обрабатывается в браузере</span><a href="https://research.swtch.com/qart">Как устроен QArt ↗</a></footer>
-<script src="qart.js"></script><script src="editor.js"></script></body></html>
+<script src="qart.js"></script><script src="jsQR.js"></script><script src="editor.js"></script></body></html>
